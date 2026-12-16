@@ -3,7 +3,7 @@
  *   uvicorn main:app --reload
  * Then open this frontend through a local web server.
  */
-const API_URL = "https://mental-health-score-predictor-ml81.onrender.com";
+const API_URL = "https://mental-health-score-predictor-rfts.onrender.com";
 
 const form = document.getElementById("student-form");
 const submitButton = document.getElementById("submit-button");
