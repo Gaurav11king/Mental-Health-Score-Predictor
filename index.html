@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#123f35">
+  <title>Mental Health Signal | Student Wellness Analytics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas class="starfield" id="starfield" aria-hidden="true"></canvas>
+  <main class="page-shell">
+    <header class="hero">
+      <p class="eyebrow">STUDENT WELLNESS ANALYTICS</p>
+      <h1>Mental Health <em>Signal</em></h1>
+      <p class="intro">A quick read on how habits, screen time, and stress are trending —<br class="desktop-break"> modeled from your daily rhythm, not a diagnosis.</p>
+    </header>
+
+    <section class="dashboard" aria-label="Student mental health prediction">
+      <form class="form-card" id="student-form" novalidate>
+        <section class="form-section">
+          <h2><span class="section-number">01</span> Profile</h2>
+          <div class="fields three-columns">
+            <label class="field">
+              <span>Age</span>
+              <input name="Age" type="number" min="10" max="100" step="1" placeholder="e.g. 21" required>
+              <small>10–100 years</small>
+            </label>
+            <label class="field">
+              <span>Gender</span>
+              <select name="Gender" required>
+                <option value="">Select gender</option>
+                <option>Male</option>
+                <option>Female</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Country</span>
+              <input name="Country" type="text" list="country-options" placeholder="e.g. India" autocomplete="country-name" required>
+              <datalist id="country-options">
+                <option value="Other"></option><option value="India"></option><option value="USA"></option>
+                <option value="Canada"></option><option value="Australia"></option><option value="UK"></option>
+                <option value="Germany"></option><option value="Mexico"></option><option value="Turkey"></option>
+                <option value="France"></option>
+              </datalist>
+              <small>Not listed? Type your country.</small>
+            </label>
+          </div>
+        </section>
+
+        <section class="form-section">
+          <h2><span class="section-number">02</span> Academic &amp; Digital Habits</h2>
+          <div class="fields two-columns">
+            <label class="field">
+              <span>Academic level</span>
+              <select name="Academic_Level" required>
+                <option value="">Select level</option>
+                <option>Undergraduate</option><option>Graduate</option><option>High School</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Most-used platform</span>
+              <select name="Most_Used_Platform" required>
+                <option value="">Choose platform</option>
+                <option>Facebook</option><option>LinkedIn</option><option>Instagram</option>
+                <option>Snapchat</option><option>Twitter</option><option>YouTube</option>
+                <option>TikTok</option><option>LINE</option><option>KakaoTalk</option>
+                <option>VKontakte</option><option>WhatsApp</option><option>WeChat</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Primary purpose</span>
+              <select name="Purpose_Of_Use" required>
+                <option value="">Choose purpose</option>
+                <option>Networking</option><option>Education</option>
+                <option>Entertainment</option><option>News</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Average daily screen time</span>
+              <div class="input-with-unit">
+                <input name="Avg_Daily_Usage_Hours" type="number" min="0" max="24" step="0.1" placeholder="e.g. 4.5" required>
+                <span>hrs</span>
+              </div>
+              <small>Allowed range: 0–24 hours</small>
+            </label>
+            <label class="field">
+              <span>Daily phone unlocks</span>
+              <input name="Daily_Unlocks" type="number" min="0" step="1" placeholder="e.g. 65" required>
+              <small>Enter a whole number, 0 or above</small>
+            </label>
+          </div>
+        </section>
+
+        <section class="form-section last-section">
+          <h2><span class="section-number">03</span> Lifestyle &amp; Stress</h2>
+          <div class="fields three-columns">
+            <label class="field">
+              <span>Study hours / day</span>
+              <div class="input-with-unit">
+                <input name="Study_Hours" type="number" min="0" max="24" step="0.1" placeholder="e.g. 5" required>
+                <span>hrs</span>
+              </div>
+            </label>
+            <label class="field">
+              <span>Physical activity / day</span>
+              <div class="input-with-unit">
+                <input name="Physical_Activity_Hours" type="number" min="0" max="2" step="0.1" placeholder="e.g. 1" required>
+                <span>hrs</span>
+              </div>
+              <small>Allowed range: 0–2 hours</small>
+            </label>
+            <label class="field">
+              <span>Sleep / night</span>
+              <div class="input-with-unit">
+                <input name="Sleep_Hours_Per_Night" type="number" min="0" max="24" step="0.1" placeholder="e.g. 7.5" required>
+                <span>hrs</span>
+              </div>
+            </label>
+          </div>
+
+          <fieldset class="stress-field">
+            <legend>Perceived stress level</legend>
+            <div class="stress-options">
+              <label><input type="radio" name="Stress_Level" value="Low" required><span>Low</span></label>
+              <label><input type="radio" name="Stress_Level" value="Medium"><span>Medium</span></label>
+              <label><input type="radio" name="Stress_Level" value="High"><span>High</span></label>
+              <label><input type="radio" name="Stress_Level" value="Very High"><span>Very High</span></label>
+            </div>
+          </fieldset>
+        </section>
+
+        <div class="form-actions">
+          <button class="submit-button" id="submit-button" type="submit">
+            <span class="button-label">Read my signal</span>
+            <span class="button-arrow" aria-hidden="true">→</span>
+            <span class="button-spinner" aria-hidden="true"></span>
+          </button>
+          <p class="form-note">Educational machine-learning estimate only — not a clinical assessment or diagnosis.</p>
+        </div>
+        <div class="error-box" id="error-box" role="alert" aria-live="polite" hidden></div>
+      </form>
+
+      <aside class="result-card" aria-live="polite" aria-label="Prediction result">
+        <div class="result-topline">YOUR WELLBEING SIGNAL</div>
+        <div class="gauge-wrap">
+          <svg class="gauge" viewBox="0 0 240 145" role="img" aria-label="Score gauge from zero to ten">
+            <path class="gauge-track" d="M 25 120 A 95 95 0 0 1 215 120"></path>
+            <path class="gauge-value" id="gauge-value" d="M 25 120 A 95 95 0 0 1 215 120"></path>
+            <line x1="120" y1="8" x2="120" y2="20" class="gauge-tick"></line>
+            <line x1="38" y1="54" x2="47" y2="61" class="gauge-tick"></line>
+            <line x1="202" y1="54" x2="193" y2="61" class="gauge-tick"></line>
+          </svg>
+        </div>
+        <div class="score-area">
+          <div class="score-number" id="score-number">—<span>/10</span></div>
+          <p class="score-status" id="score-status">Your score will appear here</p>
+          <p class="score-description" id="score-description">Complete the form and submit to generate a predicted mental health score from 0–10.</p>
+        </div>
+        <div class="loading-state" id="loading-state" hidden>
+          <div class="loader-rings"><span></span><span></span><span></span></div>
+          <h3>Reading the signal...</h3>
+          <p>Running your habits through the model.</p>
+        </div>
+        <div class="result-footnote" id="result-footnote">This is a statistical estimate from a machine-learning model, not a diagnosis. If you are concerned about your wellbeing, consider speaking with a qualified professional.</div>
+        <button class="reset-button" id="reset-button" type="button">Run another read</button>
+      </aside>
+    </section>
+    <footer>STUDENT WELLNESS ANALYTICS <span>•</span> MACHINE LEARNING PROJECT</footer>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
