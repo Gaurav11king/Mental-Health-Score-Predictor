@@ -1,77 +1,150 @@
+
+
+from pathlib import Path
 import joblib
-from fastapi import FastAPI
-from pydantic import BaseModel, Field
 import pandas as pd
-from typing import Literal
+
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
+from typing import Literal
 
 
-model = joblib.load("Mental_Health_Model.pkl")
+# Load the trained model using an absolute file path
+BASE_DIR = Path(__file__).resolve().parent
+MODEL_PATH = BASE_DIR / "Mental_Health_Model.pkl"
 
-top_countries =['Other','India','USA','Canada','Australia','UK','Germany','Mexico','Turkey','France']
+model = joblib.load(MODEL_PATH)
 
-app = FastAPI()
 
+# Countries supported individually by the trained model
+TOP_COUNTRIES = [
+    "Other",
+    "India",
+    "USA",
+    "Canada",
+    "Australia",
+    "UK",
+    "Germany",
+    "Mexico",
+    "Turkey",
+    "France"
+]
+
+
+app = FastAPI(
+    title="Student Mental Health Score Predictor",
+    description="Predicts a student's mental health score using social media and lifestyle information.",
+    version="1.0.0"
+)
+
+
+# Allow the deployed static frontend to connect
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 
-#first pydantic model
 class StudentData(BaseModel):
-    Age                         : int = Field(..., ge=10, le=100)
-    Gender                      : Literal['Male', 'Female']
-    Country                     : str
-    Academic_Level              : Literal['Undergraduate', 'Graduate', 'High School']
-    Most_Used_Platform          : Literal['Facebook', 'LinkedIn', 'Instagram', 'Snapchat', 'Twitter',
-       'YouTube', 'TikTok', 'LINE', 'KakaoTalk', 'VKontakte', 'WhatsApp',
-       'WeChat']
-    Purpose_Of_Use              : Literal['Networking', 'Education', 'Entertainment', 'News']
-    Avg_Daily_Usage_Hours       : float = Field(...,ge=0, le=24)
-    Daily_Unlocks               : int = Field(..., ge=0)
-    Study_Hours                 : float = Field(..., ge=0, le=24)
-    Physical_Activity_Hours     : float = Field(..., ge=0, le=2)
-    Sleep_Hours_Per_Night       : float = Field(..., ge=0, le=24)
-    Stress_Level                : Literal['Medium', 'Low', 'Very High', 'High']
+    Age: int = Field(..., ge=10, le=100)
 
+    Gender: Literal["Male", "Female"]
 
-#DESCRIBE WHAT WE SEND BACK
+    Country: str
+
+    Academic_Level: Literal[
+        "Undergraduate",
+        "Graduate",
+        "High School"
+    ]
+
+    Most_Used_Platform: Literal[
+        "Facebook",
+        "LinkedIn",
+        "Instagram",
+        "Snapchat",
+        "Twitter",
+        "YouTube",
+        "TikTok",
+        "LINE",
+        "KakaoTalk",
+        "VKontakte",
+        "WhatsApp",
+        "WeChat"
+    ]
+
+    Purpose_Of_Use: Literal[
+        "Networking",
+        "Education",
+        "Entertainment",
+        "News"
+    ]
+
+    Avg_Daily_Usage_Hours: float = Field(..., ge=0, le=24)
+    Daily_Unlocks: int = Field(..., ge=0)
+    Study_Hours: float = Field(..., ge=0, le=24)
+    Physical_Activity_Hours: float = Field(..., ge=0, le=24)
+    Sleep_Hours_Per_Night: float = Field(..., ge=0, le=24)
+
+    Stress_Level: Literal[
+        "Medium",
+        "Low",
+        "Very High",
+        "High"
+    ]
+
 
 class PredictionResponse(BaseModel):
-    predicted_mental_health_score:float
+    predicted_mental_health_score: float
 
 
+@app.get("/")
+def home():
+    return {
+        "message": "Student Mental Health Score Predictor API is running"
+    }
 
-@app.get('/')
-def greet():
-    return {'welcome guys'}
+
+@app.get("/health")
+def health():
+    return {
+        "status": "ok",
+        "model_loaded": model is not None
+    }
 
 
+@app.post("/predict", response_model=PredictionResponse)
+def predict(data: StudentData):
 
-@app.post('/predict',response_model=PredictionResponse)
-def predict(data:StudentData):
+    # Group countries exactly as used during model training
+    country_group = (
+        data.Country
+        if data.Country in TOP_COUNTRIES
+        else "Other"
+    )
 
-    country_group  = data.Country if data.Country in top_countries else "Other" 
-
+    # Send exactly the 12 features expected by the trained model
     input_row = pd.DataFrame([{
-        "Age"                       :data.Age,
-        "Gender"                    :data.Gender,
-        "Country"                   :data.Country,
-        "Academic_Level"            :data.Academic_Level,
-        "Most_Used_Platform"        :data.Most_Used_Platform,
-        "Purpose_Of_Use"            :data.Purpose_Of_Use,
-        "Avg_Daily_Usage_Hours"     :data.Avg_Daily_Usage_Hours,
-        "Daily_Unlocks"             :data.Daily_Unlocks,
-        "Study_Hours"               :data.Study_Hours,
-        "Physical_Activity_Hours"   :data.Physical_Activity_Hours,
-        "Sleep_Hours_Per_Night"     :data.Sleep_Hours_Per_Night,
-        "Stress_Level"              :data.Stress_Level,
-        "Grouped_country"           :country_group
-           
+        "Study_Hours": data.Study_Hours,
+        "Age": data.Age,
+        "Avg_Daily_Usage_Hours": data.Avg_Daily_Usage_Hours,
+        "Daily_Unlocks": data.Daily_Unlocks,
+        "Physical_Activity_Hours": data.Physical_Activity_Hours,
+        "Sleep_Hours_Per_Night": data.Sleep_Hours_Per_Night,
+        "Stress_Level": data.Stress_Level,
+        "Gender": data.Gender,
+        "Academic_Level": data.Academic_Level,
+        "Most_Used_Platform": data.Most_Used_Platform,
+        "Purpose_Of_Use": data.Purpose_Of_Use,
+        "Grouped_country": country_group
     }])
 
     prediction = model.predict(input_row)[0]
-    return PredictionResponse(predicted_mental_health_score=round(float(prediction),2))
+
+    return PredictionResponse(
+        predicted_mental_health_score=round(float(prediction), 2)
+    )
