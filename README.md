@@ -1,6 +1,9 @@
 # Mental-Health-Score-Predictior
 A Student Mental Health Prediction web application that uses Machine Learning and FastAPI to predict mental health scores based on students' academic habits, social media usage, lifestyle, sleep, and stress levels. a responsive website 
 
+
+https://mental-health-score-predictor-1-d01y.onrender.com
+
 # 🧠 Student Mental Health Prediction
 
 A Machine Learning-based web application that predicts a student's mental health score based on academic performance, social media usage, lifestyle habits, sleep patterns, physical activity, and stress level.
