@@ -1,9 +1,4 @@
 
-/*
- * Student Mental Health Score Predictor
- * FastAPI deployed backend connection
- */
-
 const API_URL = "https://mental-health-score-predictor-rfts.onrender.com";
 
 const form = document.getElementById("student-form");
@@ -18,9 +13,6 @@ const gaugeValue = document.getElementById("gauge-value");
 
 const GAUGE_LENGTH = 298.5;
 
-// --------------------------------------------------
-// ERROR HANDLING
-// --------------------------------------------------
 
 function showError(message) {
   errorBox.textContent = message;
@@ -32,9 +24,6 @@ function clearError() {
   errorBox.hidden = true;
 }
 
-// --------------------------------------------------
-// LOADING STATE
-// --------------------------------------------------
 
 function setLoading(isLoading) {
   submitButton.disabled = isLoading;
@@ -51,10 +40,6 @@ function setLoading(isLoading) {
       "Please wait while the prediction model processes your details.";
   }
 }
-
-// --------------------------------------------------
-// GET FORM DATA
-// --------------------------------------------------
 
 function getPayload() {
   const data = new FormData(form);
@@ -74,10 +59,6 @@ function getPayload() {
     Stress_Level: data.get("Stress_Level")
   };
 }
-
-// --------------------------------------------------
-// VALIDATION
-// --------------------------------------------------
 
 function validatePayload(payload) {
   const checks = [
@@ -115,10 +96,6 @@ function validatePayload(payload) {
   return invalid ? invalid[2] : "";
 }
 
-// --------------------------------------------------
-// API ERROR FORMATTING
-// --------------------------------------------------
-
 function formatApiError(detail) {
   if (Array.isArray(detail)) {
     return detail.map(item => {
@@ -137,9 +114,6 @@ function formatApiError(detail) {
   return "The server could not process the request. Please check your entries.";
 }
 
-// --------------------------------------------------
-// DISPLAY PREDICTION SCORE
-// --------------------------------------------------
 
 function renderScore(score) {
   const boundedScore = Math.max(0, Math.min(10, score));
@@ -203,7 +177,6 @@ form.addEventListener("submit", async (event) => {
   setLoading(true);
 
   try {
-    // CORRECT API ENDPOINT: POST /predict
     const response = await fetch(`${API_URL}/predict`, {
       method: "POST",
       headers: {
@@ -261,10 +234,6 @@ form.addEventListener("submit", async (event) => {
   }
 });
 
-// --------------------------------------------------
-// RESET BUTTON
-// --------------------------------------------------
-
 resetButton.addEventListener("click", () => {
   form.reset();
 
@@ -289,9 +258,7 @@ resetButton.addEventListener("click", () => {
   });
 });
 
-// --------------------------------------------------
-// ANIMATED STARFIELD BACKGROUND
-// --------------------------------------------------
+
 
 (() => {
   const canvas = document.getElementById("starfield");
